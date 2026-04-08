@@ -1,0 +1,18 @@
+dataset:
+  default_subset: "FD001"
+  sensor_count: 21
+
+features:
+  rolling_windows: [5, 15]
+  lags: [1, 3]
+  add_slope: true
+
+classification:
+  failure_horizon_cycles: 30
+
+split:
+  validation_size: 0.2
+  random_state: 42
+
+preprocessing:
+  rul_cap: 130

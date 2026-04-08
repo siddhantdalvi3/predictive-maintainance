@@ -1,0 +1,44 @@
+{
+  "subset": "FD003",
+  "records": 24720,
+  "units": 100,
+  "feature_count": 213,
+  "best_regression": {
+    "model": "xgboost_regression",
+    "rmse": 15.786013649072743,
+    "mae": 10.723674774169922,
+    "nasa_score": 36121.40869605786
+  },
+  "best_classification": {
+    "model": "xgboost_classification_calibrated",
+    "pr_auc": 0.9803660993593405,
+    "f1": 0.9177631578947368,
+    "recall": 0.9,
+    "precision": 0.9362416107382551,
+    "roc_auc": 0.9965938861183006
+  },
+  "anomaly": {
+    "model_name": "isolation_forest_anomaly",
+    "metrics": {
+      "alert_rate": 0.020390824129141887,
+      "mean_alert_rul": 7.0,
+      "median_alert_rul": 6.0
+    },
+    "threshold": 0.10746133856816434
+  },
+  "roi": {
+    "units": 20.0,
+    "baseline_total_cost": 3200000.0,
+    "policy_total_cost": 540000.0,
+    "absolute_savings": 2660000.0,
+    "savings_percent": 83.125,
+    "preventive_actions": 20.0,
+    "missed_failures": 0.0
+  },
+  "artifacts": {
+    "regression": "models/fd003/rul_regression_model.joblib",
+    "classification": "models/fd003/failure_classification_model.joblib",
+    "anomaly": "models/fd003/anomaly_baseline_model.joblib",
+    "experiment_log": "models/fd003/experiment_log.csv"
+  }
+}

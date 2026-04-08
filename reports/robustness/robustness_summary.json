@@ -1,0 +1,18 @@
+{
+  "subsets": [
+    "FD001",
+    "FD002",
+    "FD003",
+    "FD004"
+  ],
+  "overall_metrics_csv": "reports/robustness/overall_metrics.csv",
+  "regime_metrics_csv": "reports/robustness/regime_metrics.csv",
+  "diagnostics_files": [
+    "reports/robustness/diagnostics_FD001.csv",
+    "reports/robustness/diagnostics_FD002.csv",
+    "reports/robustness/diagnostics_FD003.csv",
+    "reports/robustness/diagnostics_FD004.csv"
+  ],
+  "best_rmse_subset": "FD002",
+  "best_pr_auc_subset": "FD001"
+}

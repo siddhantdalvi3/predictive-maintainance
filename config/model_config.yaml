@@ -1,0 +1,35 @@
+regression:
+  random_state: 42
+  use_xgboost: true
+  xgb_params:
+    n_estimators: 500
+    learning_rate: 0.03
+    max_depth: 6
+    subsample: 0.9
+    colsample_bytree: 0.9
+    objective: "reg:squarederror"
+
+classification:
+  random_state: 42
+  use_xgboost: true
+  xgb_params:
+    n_estimators: 400
+    learning_rate: 0.05
+    max_depth: 5
+    subsample: 0.9
+    colsample_bytree: 0.9
+    eval_metric: "logloss"
+
+anomaly:
+  contamination: 0.03
+  random_state: 42
+  healthy_rul_threshold: 80
+  anomaly_threshold_quantile: 0.98
+
+roi:
+  preventive_cost: 12000.0
+  failure_cost: 85000.0
+  downtime_cost_per_hour: 2500.0
+  preventive_downtime_hours: 6.0
+  failure_downtime_hours: 30.0
+  action_rul_threshold: 25.0
