@@ -20,7 +20,11 @@ from predictive_maintenance.data.targets import (
     add_failure_horizon_label,
     add_rul_target_train,
 )
-from predictive_maintenance.data.transforms import add_operating_regime, normalize_by_regime
+from predictive_maintenance.data.transforms import (
+    add_operating_regime,
+    fit_regime_stats,
+    normalize_by_regime,
+)
 from predictive_maintenance.eval.roi import RoiConfig, estimate_policy_roi
 from predictive_maintenance.features.timeseries import (
     build_time_series_features,
@@ -37,9 +41,10 @@ def _prepare_features(
     rolling_windows: tuple[int, ...],
     lags: tuple[int, ...],
     add_slope: bool,
+    stats: dict,
 ):
     prepared = add_operating_regime(frame, OP_SETTING_COLS)
-    prepared = normalize_by_regime(prepared, SENSOR_COLS)
+    prepared = normalize_by_regime(prepared, SENSOR_COLS, stats=stats)
     prepared = build_time_series_features(
         prepared,
         sensor_cols=SENSOR_COLS,
@@ -75,7 +80,8 @@ def run_training_pipeline(
 
     train = load_cmapss_split(data_dir=data_dir, subset=subset, split="train")
     train = add_rul_target_train(train, rul_cap=rul_cap)
-    train = _prepare_features(train, rolling_windows, lags, add_slope)
+    norm_stats = fit_regime_stats(add_operating_regime(train, OP_SETTING_COLS), SENSOR_COLS)
+    train = _prepare_features(train, rolling_windows, lags, add_slope, norm_stats)
 
     train_frame, val_frame = group_train_validation_split(
         train,
@@ -132,7 +138,7 @@ def run_training_pipeline(
         model=reg_best.model,
         feature_cols=feature_cols,
         metrics=reg_best.metrics,
-        metadata={"best_model_name": reg_best.model_name},
+        metadata={"best_model_name": reg_best.model_name, "normalization": norm_stats},
     )
     cls_artifact = save_model_artifact(
         output_dir=output_path,

@@ -54,13 +54,15 @@ def main() -> None:
         raise ValueError(
             f"Input CSV missing required columns: {sorted(missing)}")
 
-    transformed = add_operating_regime(input_frame, OP_SETTING_COLS)
-    transformed = normalize_by_regime(transformed, SENSOR_COLS)
-    featured = build_time_series_features(transformed, sensor_cols=SENSOR_COLS)
-
     artifacts_dir = Path(args.artifacts_dir)
     reg_artifact = _load_artifact(artifacts_dir /
                                   "rul_regression_model.joblib")
+    norm_stats = reg_artifact.get("metadata", {}).get("normalization")
+
+    transformed = add_operating_regime(input_frame, OP_SETTING_COLS)
+    transformed = normalize_by_regime(transformed, SENSOR_COLS, stats=norm_stats)
+    featured = build_time_series_features(transformed, sensor_cols=SENSOR_COLS)
+
     cls_artifact = _load_artifact(artifacts_dir /
                                   "failure_classification_model.joblib")
     anomaly_artifact = _load_artifact(artifacts_dir /

@@ -80,8 +80,13 @@ def evaluate_subset_with_artifacts(
     test = add_rul_target_test(test, truth, rul_cap=rul_cap)
     test = add_failure_horizon_label(test, horizon=horizon)
 
+    artifacts_path = Path(artifacts_dir)
+    reg_artifact = _load_artifact(artifacts_path /
+                                  "rul_regression_model.joblib")
+    norm_stats = reg_artifact.get("metadata", {}).get("normalization")
+
     test = add_operating_regime(test, OP_SETTING_COLS)
-    test = normalize_by_regime(test, SENSOR_COLS)
+    test = normalize_by_regime(test, SENSOR_COLS, stats=norm_stats)
     test = build_time_series_features(
         test,
         sensor_cols=SENSOR_COLS,
@@ -90,9 +95,6 @@ def evaluate_subset_with_artifacts(
         add_slope=add_slope,
     )
 
-    artifacts_path = Path(artifacts_dir)
-    reg_artifact = _load_artifact(artifacts_path /
-                                  "rul_regression_model.joblib")
     cls_artifact = _load_artifact(artifacts_path /
                                   "failure_classification_model.joblib")
     anomaly_artifact = _load_artifact(artifacts_path /
@@ -129,6 +131,10 @@ def evaluate_subset_with_artifacts(
     y_prob_cls = diagnostics["failure_risk_prob"].to_numpy()
 
     reg_metrics = regression_metrics(y_true=y_true_rul, y_pred=y_pred_rul)
+    # Standard C-MAPSS benchmark: score only each test engine's last cycle.
+    last = diagnostics.sort_values("cycle").groupby("unit_id").tail(1)
+    last_metrics = regression_metrics(y_true=last[RUL_COL].to_numpy(),
+                                      y_pred=last["pred_rul"].to_numpy())
     cls_metrics = _safe_classification_metrics(y_true=y_true_cls,
                                                y_pred=y_pred_cls,
                                                y_prob=y_prob_cls)
@@ -146,6 +152,9 @@ def evaluate_subset_with_artifacts(
         "reg_rmse": reg_metrics["rmse"],
         "reg_mae": reg_metrics["mae"],
         "reg_nasa_score": reg_metrics["nasa_score"],
+        "last_cycle_rmse": last_metrics["rmse"],
+        "last_cycle_mae": last_metrics["mae"],
+        "last_cycle_nasa_score": last_metrics["nasa_score"],
         "cls_pr_auc": cls_metrics["pr_auc"],
         "cls_f1": cls_metrics["f1"],
         "cls_recall": cls_metrics["recall"],
