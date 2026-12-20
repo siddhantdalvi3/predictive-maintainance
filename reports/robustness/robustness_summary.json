@@ -13,6 +13,6 @@
     "reports/robustness/diagnostics_FD003.csv",
     "reports/robustness/diagnostics_FD004.csv"
   ],
-  "best_rmse_subset": "FD002",
-  "best_pr_auc_subset": "FD001"
+  "best_rmse_subset": "FD003",
+  "best_pr_auc_subset": "FD003"
 }

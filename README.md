@@ -61,24 +61,22 @@ You can switch subset with --subset FD002, FD003, or FD004.
 - Classification: PR-AUC, F1, recall, precision, ROC-AUC
 - Anomaly: alert rate, mean alert RUL, median alert RUL
 
-## Results Table (FD001-FD004)
+## Results (FD001-FD004)
 
-Values below are from `reports/robustness/overall_metrics.csv`.
+Values below are from `reports/robustness/overall_metrics.csv`, scored on the official C-MAPSS test sets. RMSE and MAE are in cycles. "Last cycle" is the standard benchmark: one prediction per test engine, at its final recorded cycle.
 
-| Subset | Units | RMSE | MAE | PR-AUC | F1 | Recall | Precision | Anomaly Alert Rate |
+| Subset | Engines | RMSE (all cycles) | MAE | RMSE (last cycle) | PR-AUC | F1 | Recall | Precision |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| FD001 | 100 | 43.24 | 36.97 | 0.810 | 0.210 | 1.000 | 0.118 | 0.0575 |
-| FD002 | 259 | 34.07 | 26.70 | 0.783 | 0.442 | 0.981 | 0.285 | 0.0206 |
-| FD003 | 100 | 39.32 | 31.09 | 0.765 | 0.310 | 1.000 | 0.183 | 0.0298 |
-| FD004 | 248 | 37.43 | 28.26 | 0.616 | 0.352 | 0.992 | 0.214 | 0.0136 |
+| FD001 | 100 | 17.69 | 12.92 | 18.06 | 0.834 | 0.727 | 0.834 | 0.644 |
+| FD002 | 259 | 18.74 | 14.00 | 17.35 | 0.839 | 0.758 | 0.726 | 0.792 |
+| FD003 | 100 | 15.04 | 9.73 | 19.27 | 0.884 | 0.771 | 0.711 | 0.841 |
+| FD004 | 248 | 16.90 | 11.04 | 19.32 | 0.723 | 0.657 | 0.578 | 0.762 |
 
 ## Key Takeaways
 
-- Best regression robustness by RMSE is on FD002 (34.07), indicating stronger fit on that operating profile.
-- Best ranking quality for failure-risk classification is on FD001 (PR-AUC 0.810).
-- Recall stays near 1.0 across subsets, which is favorable for safety-first maintenance alerting.
-- Precision is lower than recall across all subsets, so this baseline still over-alerts and needs threshold tuning for production operations.
-- Anomaly alert rate is small (1.36% to 5.75%), while mean anomaly lead-time is still meaningful (about 25 to 46 cycles).
+- RUL error is 15 to 19 cycles on every subset, including FD002 and FD004, which mix six operating conditions.
+- Sensor readings are scaled per operating condition with statistics learned on the training engines and saved with the model, so test and new data are scaled the same way. Earlier versions scaled the test set with its own statistics, which pushed RMSE to 34-43.
+- The failure alert (failure within 30 cycles) has 64-84% precision at 58-83% recall. Moving the threshold trades missed failures against extra inspections.
 
 ## Full Pipeline Shortcut
 
