@@ -3,12 +3,22 @@ from __future__ import annotations
 import pandas as pd
 
 
-def add_operating_regime(frame: pd.DataFrame,
-                         op_cols: list[str]) -> pd.DataFrame:
-    """Create a coarse operating regime key from rounded operating settings."""
+def add_operating_regime(
+    frame: pd.DataFrame,
+    op_cols: list[str],
+    decimals: tuple[int, ...] = (0, 2, 0),
+) -> pd.DataFrame:
+    """Key each row by its operating condition, from rounded operating settings.
+
+    C-MAPSS has six conditions, such as altitude 10 with Mach 0.25. Each setting
+    is rounded to the precision that separates them without splitting one.
+    """
     transformed = frame.copy()
-    rounded = transformed[op_cols].round(1).astype(str)
-    transformed["operating_regime"] = rounded.agg("_".join, axis=1)
+    rounded = pd.DataFrame({
+        col: transformed[col].round(places) for col, places in zip(op_cols, decimals, strict=True)
+    })
+    # Adding 0.0 turns -0.0 into 0.0, so tiny negative settings join their regime.
+    transformed["operating_regime"] = (rounded + 0.0).astype(str).agg("_".join, axis=1)
     return transformed
 
 

@@ -49,3 +49,23 @@ def test_unseen_regime_falls_back_to_global_stats() -> None:
 def test_without_stats_each_frame_uses_its_own() -> None:
     frame = normalize_by_regime(_frame([1.0, 3.0]), SENSORS)
     assert np.allclose(frame["sensor_1"], [-np.sqrt(0.5), np.sqrt(0.5)])
+
+
+def test_negative_zero_settings_share_a_regime() -> None:
+    frame = pd.DataFrame({
+        "op_setting_1": [0.0004, -0.0003],
+        "op_setting_2": [-0.0002, 0.0001],
+        "op_setting_3": [100.0, 100.0],
+    })
+    regimes = add_operating_regime(frame, OPS)["operating_regime"]
+    assert regimes.nunique() == 1
+
+
+def test_mach_025_is_one_regime() -> None:
+    frame = pd.DataFrame({
+        "op_setting_1": [9.998, 10.008, 41.998, 42.004],
+        "op_setting_2": [0.2501, 0.2519, 0.8401, 0.8418],
+        "op_setting_3": [100.0, 100.0, 100.0, 100.0],
+    })
+    regimes = add_operating_regime(frame, OPS)["operating_regime"]
+    assert regimes.tolist() == ["10.0_0.25_100.0"] * 2 + ["42.0_0.84_100.0"] * 2
