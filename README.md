@@ -2,6 +2,10 @@
 
 Estimates the Remaining Useful Life (RUL) of turbofan engines from their sensor readings, and flags engines that are close to failure. It uses NASA's C-MAPSS engine degradation data.
 
+![Predicted vs true remaining life for four FD001 test engines](docs/rul_examples.png)
+
+The four FD001 test engines with the longest records. True remaining life is capped at 130 cycles, because early in an engine's life there is no sign of wear to learn from.
+
 ## What it does
 
 - Time-series feature engineering from multivariate sensor streams
@@ -67,16 +71,17 @@ Values below are from `reports/robustness/overall_metrics.csv`, scored on the of
 
 | Subset | Engines | RMSE (all cycles) | MAE | RMSE (last cycle) | PR-AUC | F1 | Recall | Precision |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| FD001 | 100 | 17.69 | 12.92 | 18.06 | 0.834 | 0.727 | 0.834 | 0.644 |
-| FD002 | 259 | 18.74 | 14.00 | 17.35 | 0.839 | 0.758 | 0.726 | 0.792 |
-| FD003 | 100 | 15.04 | 9.73 | 19.27 | 0.884 | 0.771 | 0.711 | 0.841 |
-| FD004 | 248 | 16.90 | 11.04 | 19.32 | 0.723 | 0.657 | 0.578 | 0.762 |
+| FD001 | 100 | 17.77 | 12.98 | 17.62 | 0.834 | 0.731 | 0.834 | 0.650 |
+| FD002 | 259 | 18.72 | 13.98 | 17.36 | 0.840 | 0.758 | 0.722 | 0.797 |
+| FD003 | 100 | 14.95 | 9.73 | 18.80 | 0.888 | 0.778 | 0.715 | 0.852 |
+| FD004 | 248 | 16.86 | 11.02 | 19.49 | 0.725 | 0.654 | 0.576 | 0.757 |
 
 ## Key Takeaways
 
 - RUL error is 15 to 19 cycles on every subset, including FD002 and FD004, which mix six operating conditions.
+- Errors lean towards predicting failure too early, as engines 91 and 93 in the chart above show: of the misses larger than 15 cycles, 53-67% are early, depending on the subset. That is the safer error for maintenance planning.
 - Sensor readings are scaled per operating condition with statistics learned on the training engines and saved with the model, so test and new data are scaled the same way. Earlier versions scaled the test set with its own statistics, which pushed RMSE to 34-43.
-- The failure alert (failure within 30 cycles) has 64-84% precision at 58-83% recall. Moving the threshold trades missed failures against extra inspections.
+- The failure alert (failure within 30 cycles) has 65-85% precision at 58-83% recall. Moving the threshold trades missed failures against extra inspections.
 
 ## Full Pipeline Shortcut
 

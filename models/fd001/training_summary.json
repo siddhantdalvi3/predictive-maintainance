@@ -5,26 +5,26 @@
   "feature_count": 213,
   "best_regression": {
     "model": "xgboost_regression",
-    "rmse": 16.45918543416563,
-    "mae": 11.900760650634766,
-    "nasa_score": 29175.65061636766
+    "rmse": 16.430777796086677,
+    "mae": 11.75287914276123,
+    "nasa_score": 30920.3416610575
   },
   "best_classification": {
     "model": "logistic_regression",
-    "pr_auc": 0.9678028397480355,
-    "f1": 0.872093023255814,
-    "recall": 0.967741935483871,
-    "precision": 0.7936507936507936,
-    "roc_auc": 0.9935348293595139
+    "pr_auc": 0.969075731196132,
+    "f1": 0.876911871813547,
+    "recall": 0.9709677419354839,
+    "precision": 0.799468791500664,
+    "roc_auc": 0.9938485273492286
   },
   "anomaly": {
     "model_name": "isolation_forest_anomaly",
     "metrics": {
-      "alert_rate": 0.018427518427518427,
-      "mean_alert_rul": 4.8133333333333335,
-      "median_alert_rul": 4.0
+      "alert_rate": 0.019901719901719902,
+      "mean_alert_rul": 4.382716049382716,
+      "median_alert_rul": 3.0
     },
-    "threshold": 0.10722285607375323
+    "threshold": 0.10711252668628005
   },
   "roi": {
     "units": 20.0,

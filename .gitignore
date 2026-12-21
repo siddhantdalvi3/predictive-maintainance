@@ -9,7 +9,6 @@ coverage.xml
 htmlcov/
 models/*.joblib
 models/*.json
-reports/*.png
 reports/*.svg
 reports/*.csv
 data/raw/*
